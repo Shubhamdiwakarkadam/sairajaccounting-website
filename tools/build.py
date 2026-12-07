@@ -44,6 +44,33 @@ ICONS = {
 }
 
 
+# Free-licence photos from Unsplash (https://unsplash.com/license), served from Unsplash's image CDN.
+PHOTO = {
+    "income-tax": "1554224155-6726b3ff858f", "gst": "1772588627342-5ec373e236d8",
+    "accounting-audit": "1709880945165-d2208c6ad2ec", "project-finance": "1565373679107-344d38dbf734",
+    "rera": "1644221150167-fb4fafa7f411", "business-registration": "1672380135241-c024f7fbfa13",
+    "real-estate": "1768926968986-a88590ce5025", "traders-distributors": "1553413077-190dd305871c",
+    "manufacturing-msme": "1589793463357-5fb813435467", "professionals-salaried": "1770626899426-baed57609a30",
+    "startups": "1522071820081-009f0129c71c", "retail-shops": "1624831466206-5b15053baabb",
+    "about": "1577962917302-cd874c4e31d2", "careers": "1522202176988-66273c2fd55f",
+    "contact": "1521791136064-7986c2920216", "services": "1772588627373-729b0f47e5bb",
+    "industries": "1553413077-190dd305871c", "calendar": "1642043175009-5997b3a078d8",
+    "blog": "1554224154-26032ffc0d07", "faq": "1709880945165-d2208c6ad2ec", "associates": "1565946606128-949cfcbebd3e",
+    "gst-due-dates-small-business": "1772588627373-729b0f47e5bb", "old-vs-new-tax-regime": "1554224154-26032ffc0d07",
+    "company-vs-llp-vs-partnership": "1521791136064-7986c2920216", "project-report-bank-loan": "1751273907387-cf1f5d273960",
+}
+
+
+def photo(key, w=1200):
+    return "https://images.unsplash.com/photo-%s?auto=format&fit=crop&w=%d&q=70" % (PHOTO[key], w)
+
+
+def img(key, alt, w=800, cls="", eager=False):
+    return ('<img%s src="%s" srcset="%s 480w, %s %dw" sizes="(max-width: 700px) 100vw, %dpx" alt="%s"%s decoding="async">'
+            % (' class="%s"' % cls if cls else "", photo(key, w), photo(key, 480), photo(key, w), w, w // 2 if w > 600 else w, alt,
+               "" if eager else ' loading="lazy"'))
+
+
 def icon(name, cls=""):
     return ('<svg%s viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
@@ -200,7 +227,10 @@ def footer(p):
 <script src="{p}assets/js/main.js" defer></script>'''
 
 
-def page(path, title, desc, body, active="", schema=""):
+HERO_KEY = {}
+
+
+def page(path, title, desc, body, active="", schema="", hero=None):
     depth = path.count("/")
     p = "../" * depth
     canonical = SITE["domain"] + "/" + (path[:-10] if path.endswith("index.html") else path)
@@ -221,14 +251,16 @@ def page(path, title, desc, body, active="", schema=""):
 <link rel="icon" href="{p}assets/img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}assets/css/style.css">
 {schema}
 </head>
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
 {header(p, active)}
 <main id="main">
-{body(p)}
+{photo_hero(body(p), hero)}
 </main>
 {footer(p)}
 </body>
@@ -242,6 +274,16 @@ def page(path, title, desc, body, active="", schema=""):
 
 
 PAGES = []
+
+
+def photo_hero(html, key):
+    """Gives the page's top banner a photo background with a navy overlay."""
+    if not key:
+        return html
+    import re
+    return re.sub(r'<section class="page-hero( simple)?"',
+                  lambda m: '<section class="page-hero photo%s" style="--hero-img:url(\'%s\')"' % (m.group(1) or "", photo(key, 1800)),
+                  html, count=1)
 
 
 def cta_band(p, h="How Sairaj can help you", sub="Talk to our team about your tax, GST, accounts or compliance needs.", service=""):
@@ -278,20 +320,26 @@ def office_cards():
 def stats():
     return '''<div class="stats">
 <div class="stat reveal"><div class="num">ISO</div><p>ISO/IEC 9001:2015 QMS certified company</p></div>
-<div class="stat reveal"><div class="num">2</div><p>Offices – Badlapur (E) &amp; Neral (W)</p></div>
-<div class="stat reveal"><div class="num">30</div><p>Telephone lines so you always get through</p></div>
-<div class="stat reveal"><div class="num">8</div><p>Associate firms in our business network</p></div></div>'''
+<div class="stat reveal"><div class="num" data-count="2">2</div><p>Offices – Badlapur (E) &amp; Neral (W)</p></div>
+<div class="stat reveal"><div class="num" data-count="30">30</div><p>Telephone lines so you always get through</p></div>
+<div class="stat reveal"><div class="num" data-count="8">8</div><p>Associate firms in our business network</p></div></div>'''
 
 
 def post_card(p, post):
-    return f'''<article class="post reveal"><div class="thumb">{icon(post["icon"])}</div><div class="body">
+    return f'''<article class="post reveal"><a class="thumb" href="{p}blog/{post["slug"]}.html" tabindex="-1" aria-hidden="true">{img(post["slug"], "", 640)}<span class="thumb-tag">{post["tag"]}</span></a><div class="body">
 <span class="tag">{post["tag"]}</span><h3><a href="{p}blog/{post["slug"]}.html">{post["title"]}</a></h3>
 <p>{post["summary"]}</p><a class="more" href="{p}blog/{post["slug"]}.html">Read more &rarr;</a></div></article>'''
 
 
 def service_card(p, s):
-    return f'''<a class="card reveal" href="{p}services/{s["slug"]}.html"><div class="ico">{icon(s["icon"])}</div>
-<h3>{s["name"]}</h3><p>{s["short"]}</p><span class="more">Learn more &rarr;</span></a>'''
+    return f'''<a class="card photo-card reveal" href="{p}services/{s["slug"]}.html"><div class="card-img">{img(s["slug"], "", 640)}</div>
+<div class="card-body"><div class="ico">{icon(s["icon"])}</div><h3>{s["name"]}</h3><p>{s["short"]}</p><span class="more">Learn more &rarr;</span></div></a>'''
+
+
+def industry_tiles(p, items):
+    return '<div class="tiles">' + "".join(
+        f'''<a class="tile reveal" href="{p}industries/{i["slug"]}.html">{img(i["slug"], "", 640)}
+<span class="tile-txt"><span class="tile-ico">{icon(i["icon"])}</span><b>{i["name"]}</b><span class="tile-more">Explore &rarr;</span></span></a>''' for i in items) + "</div>"
 
 
 # ------------------------------------------------------------------ HOME
@@ -302,10 +350,11 @@ def home(p):
         cls = "" if i == 0 else ' class="h1"'
         btn2 = (f'<a class="btn btn-outline" href="{p}contact.html">Contact Us</a>' if i % 2 == 0
                 else f'<a class="btn btn-outline" href="{p}services/{slug}.html">See services</a>')
-        slides += f'''<article class="slide{" is-active" if i == 0 else ""}" aria-roledescription="slide" aria-label="{i+1} of {len(SLIDES)}"><div class="wrap">
-<div><span class="eyebrow">{eyebrow}</span><{tag}{cls}>{h}</{tag}><p class="offer">{offer}</p>
-<div class="btn-row"><button class="btn btn-navy" type="button" data-callback="{SVC[slug]["name"]}">Book an appointment</button>{btn2}</div></div>
-{hero_art(kind, "chart" if i % 2 == 0 else "pie")}</div></article>'''
+        btn2 = btn2.replace("btn-outline", "btn-ghost")
+        slides += f'''<article class="slide{" is-active" if i == 0 else ""}" aria-roledescription="slide" aria-label="{i+1} of {len(SLIDES)}">
+<div class="slide-bg" style="background-image:url('{photo(slug, 1900)}')"></div><div class="wrap">
+<div class="slide-txt"><span class="eyebrow">{eyebrow}</span><{tag}{cls}>{h}</{tag}><p class="offer">{offer}</p>
+<div class="btn-row"><button class="btn btn-gold" type="button" data-callback="{SVC[slug]["name"]}">Book an appointment</button>{btn2}</div></div></div></article>'''
 
     tabs, panels = "", ""
     for i, s in enumerate(SERVICES):
@@ -324,7 +373,13 @@ def home(p):
     return f'''
 <section class="hero" aria-roledescription="carousel" aria-label="What we help with">
   <div class="slides">{slides}</div>
+  <div class="hero-card" aria-hidden="true">
+    <div class="hc-row"><span class="hc-ico">{icon("shield")}</span><div><b>ISO/IEC 9001:2015</b><small>QMS certified company</small></div></div>
+    <div class="hc-row"><span class="hc-ico">{icon("phone")}</span><div><b>30 telephone lines</b><small>You always get through</small></div></div>
+    <div class="hc-row"><span class="hc-ico">{icon("pin")}</span><div><b>Badlapur &amp; Neral</b><small>Two offices near you</small></div></div>
+  </div>
   <div class="hero-controls"><div class="wrap"><button class="arrow prev" type="button" aria-label="Previous slide">&#8249;</button><div class="dots"></div><button class="arrow next" type="button" aria-label="Next slide">&#8250;</button></div></div>
+  <div class="hero-progress" aria-hidden="true"><span></span></div>
 </section>
 
 <section class="sec">
@@ -335,9 +390,23 @@ def home(p):
   </div>
 </section>
 
-<section class="sec tight alt">
-  <div class="wrap"><div class="sec-head reveal" style="margin-bottom:26px"><h2 style="font-size:24px">Industries we serve</h2></div><div class="strip">{chips}</div>
-  <div style="margin-top:50px">{cta_band(p)}</div></div>
+<section class="sec alt">
+  <div class="wrap split">
+    <div class="photo-frame reveal from-left">{img("about", "Accounting team meeting with clients", 900)}
+      <div class="float-badge"><b>ISO</b><span>9001:2015<br>certified</span></div></div>
+    <div class="reveal from-right"><span class="kicker">Who we are</span><h2>Your accounts, taxes and compliance – <em>in safe hands</em></h2>
+    <p class="meta">From our offices in Badlapur (E) and Neral (W), our team looks after income tax, GST, accounts, RERA, business registration and bank finance for families, professionals and growing businesses.</p>
+    <ul class="ticks"><li><b>One team for everything</b> – filings that stay consistent with each other.</li>
+    <li><b>Always reachable</b> – 30 telephone lines and two offices close to you.</li>
+    <li><b>Specialists when needed</b> – a network of 8 associate firms.</li></ul>
+    <div class="btn-row"><a class="btn btn-navy" href="{p}about.html">Why Sairaj</a><button class="btn btn-outline" type="button" data-callback="">Get a call back</button></div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap"><div class="sec-head reveal"><span class="kicker">Industries</span><h2>Industries we serve</h2><p>Every business has its own compliance pattern. We understand the ones that matter to you.</p></div>
+  {industry_tiles(p, INDUSTRIES)}
+  <div style="margin-top:56px">{cta_band(p)}</div></div>
 </section>
 
 <section class="sec" id="services">
@@ -423,8 +492,9 @@ def service_page(s):
 
 <section class="sec"><div class="wrap split">
   <div class="reveal"><span class="kicker">Overview</span><h2>What is {s["name"]}?</h2><p>{s["what"]}</p></div>
-  <div class="reveal">{stats().replace('class="stats"', 'class="stats" style="grid-template-columns:1fr 1fr"')}</div>
+  <div class="photo-frame reveal from-right">{img(s["slug"], "", 900)}<div class="float-badge"><b>ISO</b><span>9001:2015<br>certified</span></div></div>
 </div></section>
+<section class="sec tight"><div class="wrap">{stats()}</div></section>
 
 <section class="sec alt"><div class="wrap">
   <div class="sec-head reveal"><span class="kicker">Challenges</span><h2>Common challenges we solve for our clients</h2></div>
@@ -456,7 +526,7 @@ def service_page(s):
   {faq_block(s["faqs"])}
 </div></section>'''
     title = "%s | Sairaj Accounting Solutions" % s["name"].replace("&amp;", "&")
-    page("services/%s.html" % s["slug"], title.replace("&", "&amp;"), s["lead"], body, "services", faq_schema(s["faqs"]))
+    page("services/%s.html" % s["slug"], title.replace("&", "&amp;"), s["lead"], body, "services", faq_schema(s["faqs"]), hero=s["slug"])
 
 
 def services_index(p):
@@ -497,7 +567,7 @@ def industry_page(ind):
 </div></section>
 <section class="sec tight"><div class="wrap"><div class="sec-head reveal" style="margin-bottom:24px"><h2 style="font-size:22px">Other industries we serve</h2></div><div class="strip">{others}</div></div></section>'''
     page("industries/%s.html" % ind["slug"], "%s | Sairaj Accounting Solutions" % ind["name"],
-         ind["lead"], body, "industries")
+         ind["lead"], body, "industries", hero=ind["slug"])
 
 
 def industries_index(p):
@@ -506,7 +576,7 @@ def industries_index(p):
     return f'''
 <section class="page-hero simple"><div class="wrap"><div><div class="crumbs"><a href="{p}index.html">Home</a> / Industries</div>
 <h1>Industries we serve</h1><p class="lead">Every business has its own compliance pattern. We understand the ones that matter to you.</p></div></div></section>
-<section class="sec"><div class="wrap"><div class="grid-3">{cards}</div><div style="margin-top:50px">{cta_band(p)}</div></div></section>'''
+<section class="sec"><div class="wrap">{industry_tiles(p, INDUSTRIES)}<div style="margin-top:50px">{cta_band(p)}</div></div></section>'''
 
 
 # ------------------------------------------------------------------ ABOUT etc.
@@ -520,7 +590,7 @@ def about(p):
 </div></section>
 <section class="sec"><div class="wrap">{stats()}</div></section>
 <section class="sec alt"><div class="wrap split">
-  <div class="reveal"><span class="kicker">Who we are</span><h2>A local team with the reach of a network</h2>
+  <div class="reveal from-left"><span class="kicker">Who we are</span><h2>A local team with the <em>reach of a network</em></h2>
   <p>From our registered office in Badlapur (E) and our branch in Neral (W), we handle income tax, GST, accounts writing and auditing, RERA, business registration and bank finance for salaried families, professionals, shops, traders, manufacturers and builders.</p>
   <p>We work together with a network of eight associate firms, so every requirement – from a simple return to an audit or a project report – is handled by the right specialist.</p></div>
   <div class="reveal"><ul class="ticks">
@@ -630,10 +700,10 @@ def blog_post(post):
         return f'''
 <section class="page-hero simple"><div class="wrap"><div><div class="crumbs"><a href="{p}index.html">Home</a> / <a href="{p}blog/index.html">Blog</a> / {post["tag"]}</div>
 <h1 style="max-width:860px;margin:0 auto 12px">{post["title"]}</h1><p class="meta">{post["tag"]} · Sairaj Accounting Solutions</p></div></div></section>
-<section class="sec"><div class="wrap"><article class="article">{post["body"]}</article>
+<section class="sec"><div class="wrap"><figure class="article-img reveal">{img(post["slug"], "", 1200, eager=True)}</figure><article class="article">{post["body"]}</article>
 <div style="max-width:780px;margin:40px auto 0">{cta_band(p)}</div></div></section>
 <section class="sec alt"><div class="wrap"><div class="sec-head reveal"><h2>More articles</h2></div><div class="grid-3">{more}</div></div></section>'''
-    page("blog/%s.html" % post["slug"], "%s | Sairaj Blog" % post["title"], post["summary"], body, "resources")
+    page("blog/%s.html" % post["slug"], "%s | Sairaj Blog" % post["title"], post["summary"], body, "resources", hero=post["slug"])
 
 
 def not_found(p):
@@ -648,28 +718,28 @@ def main():
          "ISO/IEC 9001:2015 certified accounting firm in Badlapur and Neral for income tax, GST, accounts and audit, RERA, company/LLP registration and project reports for bank finance.",
          home, "", ORG_SCHEMA + faq_schema(FAQ_GENERAL[:4]))
     page("services/index.html", "Our Services | Sairaj Accounting Solutions",
-         "Income tax, GST, accounts writing and auditing, RERA, company and LLP registration, and project reports for bank finance.", services_index, "services")
+         "Income tax, GST, accounts writing and auditing, RERA, company and LLP registration, and project reports for bank finance.", services_index, "services", hero="services")
     for s in SERVICES:
         service_page(s)
     page("industries/index.html", "Industries We Serve | Sairaj Accounting Solutions",
-         "Accounting, tax and compliance for real estate, traders, manufacturers, professionals, startups and retail.", industries_index, "industries")
+         "Accounting, tax and compliance for real estate, traders, manufacturers, professionals, startups and retail.", industries_index, "industries", hero="industries")
     for i in INDUSTRIES:
         industry_page(i)
     page("about.html", "Why Sairaj | Sairaj Accounting Solutions",
-         "ISO/IEC 9001:2015 certified accounting firm with offices in Badlapur (E) and Neral (W).", about, "about")
+         "ISO/IEC 9001:2015 certified accounting firm with offices in Badlapur (E) and Neral (W).", about, "about", hero="about")
     page("associates.html", "Our Associates | Sairaj Accounting Solutions",
-         "The network of associate firms working with Sairaj Accounting Solutions.", associates, "about")
+         "The network of associate firms working with Sairaj Accounting Solutions.", associates, "about", hero="associates")
     page("careers.html", "Careers | Sairaj Accounting Solutions",
-         "Career opportunities in accounts, GST and income tax at Sairaj Accounting Solutions, Badlapur and Neral.", careers, "careers")
+         "Career opportunities in accounts, GST and income tax at Sairaj Accounting Solutions, Badlapur and Neral.", careers, "careers", hero="careers")
     page("contact.html", "Contact Us | Sairaj Accounting Solutions",
-         "Contact Sairaj Accounting Solutions – offices in Badlapur (E) and Neral (W). Call 0251-3504100.", contact, "", ORG_SCHEMA)
+         "Contact Sairaj Accounting Solutions – offices in Badlapur (E) and Neral (W). Call 0251-3504100.", contact, "", ORG_SCHEMA, hero="contact")
     page("faq.html", "FAQs | Sairaj Accounting Solutions",
          "Answers to common questions about our income tax, GST, accounting, RERA and registration services.", faq_page, "resources",
-         faq_schema(FAQ_GENERAL))
+         faq_schema(FAQ_GENERAL), hero="faq")
     page("compliance-calendar.html", "Compliance Calendar – GST, TDS &amp; Income Tax Due Dates | Sairaj",
-         "Key GST, TDS, advance tax and income tax due dates for individuals and businesses.", calendar_page, "resources")
+         "Key GST, TDS, advance tax and income tax due dates for individuals and businesses.", calendar_page, "resources", hero="calendar")
     page("blog/index.html", "Blog | Sairaj Accounting Solutions",
-         "Guides on income tax, GST, business registration and bank finance.", blog_index, "resources")
+         "Guides on income tax, GST, business registration and bank finance.", blog_index, "resources", hero="blog")
     for post in POSTS:
         blog_post(post)
 

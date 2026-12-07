@@ -71,16 +71,24 @@
       slides[current].removeAttribute("aria-hidden");
       dots[current].setAttribute("aria-current", "true");
     }
+    var bar = hero.querySelector(".hero-progress span");
+    function restartBar() {
+      if (!bar) return;
+      bar.classList.remove("run");
+      void bar.offsetWidth; // restart the CSS animation
+      if (!reduce) bar.classList.add("run");
+    }
     function restart() {
+      restartBar();
       if (reduce) return;
       clearInterval(timer);
-      timer = setInterval(function () { go(current + 1); }, 6000);
+      timer = setInterval(function () { go(current + 1); restartBar(); }, 6000);
     }
     slides.forEach(function (s, i) { if (i) s.setAttribute("aria-hidden", "true"); });
     dots[0].setAttribute("aria-current", "true");
     hero.querySelector(".prev").addEventListener("click", function () { go(current - 1); restart(); });
     hero.querySelector(".next").addEventListener("click", function () { go(current + 1); restart(); });
-    hero.addEventListener("mouseenter", function () { clearInterval(timer); });
+    hero.addEventListener("mouseenter", function () { clearInterval(timer); if (bar) bar.classList.remove("run"); });
     hero.addEventListener("mouseleave", restart);
     restart();
   }
@@ -169,6 +177,44 @@
   } else {
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
+
+  /* ---------- Count-up numbers ---------- */
+  function countUp(el) {
+    var end = parseInt(el.getAttribute("data-count"), 10), start = null, dur = 1400;
+    function step(ts) {
+      if (!start) start = ts;
+      var t = Math.min((ts - start) / dur, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(step);
+    }
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll("[data-count]");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var co = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { countUp(en.target); co.unobserve(en.target); } });
+    }, { threshold: 0.4 });
+    counters.forEach(function (el) { co.observe(el); });
+  }
+
+  /* ---------- Header shrink + scroll progress ---------- */
+  var headerEl = document.querySelector(".site-header");
+  var progress = document.querySelector(".scroll-progress");
+  var ticking = false;
+  function onScroll() {
+    var y = window.scrollY || window.pageYOffset;
+    if (headerEl) headerEl.classList.toggle("scrolled", y > 40);
+    if (progress) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = "scaleX(" + (max > 0 ? Math.min(y / max, 1) : 0) + ")";
+    }
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
+  }, { passive: true });
+  onScroll();
 
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
