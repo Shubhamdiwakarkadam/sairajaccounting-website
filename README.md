@@ -26,7 +26,7 @@ python tools/build.py
 
 - Colours and fonts: top of `assets/css/style.css` (`:root`).
 - Enquiry forms open **WhatsApp** or the **email app** with the message filled in. The number and email are at the top of `assets/js/main.js`.
-- Logo: replace `assets/img/logo.svg` (keep the same name).
+- Logo: `assets/img/logo.png` (header), `assets/img/logo-white.png` (footer) and `assets/img/logo-mark.png` (browser icon). Replace them keeping the same names.
 - The compliance calendar shows the usual statutory due dates. Check them when the government extends a date.
 
 ## Preview locally

@@ -56,9 +56,8 @@ ul { padding-left: 1.2em; }
 .site-header { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.06); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 78px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--navy); }
-.brand img { width: 48px; height: 48px; }
-.brand strong { display: block; font-size: 24px; letter-spacing: 2px; font-weight: 700; line-height: 1; color: var(--navy); }
-.brand small { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: .4px; }
+.brand img { display: block; height: 58px; width: auto; transition: height .3s ease; }
+.site-header.scrolled .brand img { height: 50px; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav > ul { list-style: none; display: flex; margin: 0; padding: 0; }
 .nav > ul > li { position: relative; }
@@ -274,8 +273,7 @@ a.card { display: block; color: inherit; }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 36px; padding-bottom: 44px; }
 .foot-grid ul { list-style: none; padding: 0; margin: 0; }
 .foot-grid li { margin-bottom: 8px; }
-.site-footer .brand strong { color: #fff; }
-.site-footer .brand small { color: #b9c4dd; }
+.site-footer .brand img { height: 72px; }
 .iso { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; border: 1px solid rgba(255,255,255,.2); padding: 8px 14px; border-radius: 8px; color: #fff; font-size: 13px; }
 .iso b { color: var(--gold); }
 .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); padding: 18px 0; font-size: 13px; }
@@ -332,7 +330,7 @@ a.card { display: block; color: inherit; }
   .wwd-panel { padding: 26px 20px; }
   .foot-grid { grid-template-columns: 1fr; }
   .form-card, .contact-box { padding: 24px; }
-  .brand strong { font-size: 20px; }
+  .site-header .brand img { height: 46px; }
   .callback-float { display: none; }
   .hero-controls .wrap { justify-content: center; }
 }
@@ -403,13 +401,6 @@ h2 em, h1 em { font-style: italic; color: var(--gold-dark); }
 .slide.is-active .slide-txt > :nth-child(2) { transition-delay: .12s; }
 .slide.is-active .slide-txt > :nth-child(3) { transition-delay: .24s; }
 .slide.is-active .slide-txt > :nth-child(4) { transition-delay: .36s; }
-.hero-card { position: absolute; right: max(24px, calc((100vw - var(--wrap)) / 2 + 20px)); top: 50%; transform: translateY(-50%); z-index: 3; width: 300px; padding: 22px; border-radius: 18px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px rgba(0,0,0,.25); animation: floaty 6s ease-in-out infinite; }
-.hc-row { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.14); }
-.hc-row:last-child { border: 0; }
-.hc-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--gold-grad); color: var(--navy-dark); display: grid; place-items: center; }
-.hc-ico svg { width: 22px; height: 22px; }
-.hc-row b { display: block; color: #fff; font-weight: 600; font-size: 15px; }
-.hc-row small { color: #c6d0ea; font-size: 12.5px; }
 @keyframes floaty { 0%, 100% { transform: translateY(-50%); } 50% { transform: translateY(calc(-50% - 12px)); } }
 .hero-controls { z-index: 4; bottom: 40px; }
 .dots button { background: rgba(255,255,255,.35); }
@@ -546,7 +537,6 @@ h2 em, h1 em { font-style: italic; color: var(--gold-dark); }
 
 /* ---------- Responsive for premium layer ---------- */
 @media (max-width: 1080px) {
-  .hero-card { display: none; }
   .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
 }
 @media (max-width: 860px) {
@@ -566,6 +556,6 @@ h2 em, h1 em { font-style: italic; color: var(--gold-dark); }
   .stat .num { font-size: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slide-bg, .page-hero.photo::before, .hero-card, .float-badge, .cal-card, .wa-float, .cta-band::before, .promo::before { animation: none !important; transition: none !important; }
+  .slide-bg, .page-hero.photo::before, .float-badge, .cal-card, .wa-float, .cta-band::before, .promo::before { animation: none !important; transition: none !important; }
   .slide-txt > *, .page-hero.photo .wrap > div > * { opacity: 1 !important; transform: none !important; animation: none !important; }
 }

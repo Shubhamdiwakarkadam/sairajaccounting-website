@@ -144,8 +144,7 @@ def header(p, active):
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="{p}index.html" aria-label="{SITE['name']} – home">
-      <img src="{p}assets/img/logo.svg" alt="" width="48" height="48">
-      <span><strong>SAIRAJ</strong><small>Accounting Solutions Pvt. Ltd.</small></span>
+      <img src="{p}assets/img/logo.png" alt="{SITE['name']}" width="176" height="58">
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span></span><span></span><span></span></button>
     {nav(p, active)}
@@ -193,7 +192,7 @@ def footer(p):
     return f'''<footer class="site-footer">
   <div class="wrap foot-grid">
     <div>
-      <a class="brand" href="{p}index.html"><img src="{p}assets/img/logo.svg" alt="" width="48" height="48"><span><strong>SAIRAJ</strong><small>Accounting Solutions Pvt. Ltd.</small></span></a>
+      <a class="brand" href="{p}index.html" aria-label="{SITE['name']} – home"><img src="{p}assets/img/logo-white.png" alt="{SITE['name']}" width="218" height="72"></a>
       <p style="margin-top:16px">Income tax, GST, accounts, RERA, business registration and bank finance for individuals and businesses in Badlapur, Neral and nearby.</p>
       <span class="iso"><b>ISO/IEC 9001:2015</b> QMS certified company</span>
     </div>
@@ -248,7 +247,8 @@ def page(path, title, desc, body, active="", schema="", hero=None):
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}">
-<link rel="icon" href="{p}assets/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="{p}assets/img/logo-mark.png" type="image/png">
+<link rel="apple-touch-icon" href="{p}assets/img/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -373,11 +373,6 @@ def home(p):
     return f'''
 <section class="hero" aria-roledescription="carousel" aria-label="What we help with">
   <div class="slides">{slides}</div>
-  <div class="hero-card" aria-hidden="true">
-    <div class="hc-row"><span class="hc-ico">{icon("shield")}</span><div><b>ISO/IEC 9001:2015</b><small>QMS certified company</small></div></div>
-    <div class="hc-row"><span class="hc-ico">{icon("phone")}</span><div><b>30 telephone lines</b><small>You always get through</small></div></div>
-    <div class="hc-row"><span class="hc-ico">{icon("pin")}</span><div><b>Badlapur &amp; Neral</b><small>Two offices near you</small></div></div>
-  </div>
   <div class="hero-controls"><div class="wrap"><button class="arrow prev" type="button" aria-label="Previous slide">&#8249;</button><div class="dots"></div><button class="arrow next" type="button" aria-label="Next slide">&#8250;</button></div></div>
   <div class="hero-progress" aria-hidden="true"><span></span></div>
 </section>
