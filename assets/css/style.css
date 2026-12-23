@@ -388,8 +388,8 @@ h2 em, h1 em { font-style: italic; color: var(--gold-dark); }
 
 /* ---------- Home hero: full-bleed photos ---------- */
 .hero { background: #001233; color: #fff; }
-.slides { min-height: 640px; }
-.slide .wrap { grid-template-columns: 1fr; min-height: 640px; padding-top: 60px; padding-bottom: 110px; position: relative; z-index: 2; }
+.slides { min-height: max(560px, calc(100vh - 78px)); min-height: max(560px, calc(100svh - 78px)); }
+.slide .wrap { grid-template-columns: 1fr; min-height: max(560px, calc(100vh - 78px)); min-height: max(560px, calc(100svh - 78px)); padding-top: 60px; padding-bottom: 110px; position: relative; z-index: 2; }
 .slide-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.12); transition: transform 7s linear; }
 .slide.is-active .slide-bg { transform: scale(1); }
 .slide::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(0,18,51,.94) 0%, rgba(0,26,85,.82) 42%, rgba(0,26,85,.35) 75%, rgba(0,26,85,.15) 100%); }
@@ -550,7 +550,7 @@ h2 em, h1 em { font-style: italic; color: var(--gold-dark); }
   .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
 }
 @media (max-width: 860px) {
-  .slides, .slide .wrap { min-height: 560px; }
+  .slides, .slide .wrap { min-height: max(520px, calc(100svh - 78px)); }
   .slide::after { background: linear-gradient(180deg, rgba(0,18,51,.65) 0%, rgba(0,26,85,.9) 100%); }
   .tiles { grid-template-columns: 1fr 1fr; }
   .photo-frame img { height: 340px; }
