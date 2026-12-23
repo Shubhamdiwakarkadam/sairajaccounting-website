@@ -223,7 +223,9 @@ def footer(p):
     <div class="btn-row"><button class="btn btn-navy" type="submit" value="whatsapp">Send on WhatsApp</button><button class="btn btn-outline" type="submit" value="email">Send by email</button></div>
   </form>
 </div>
-<script src="{p}assets/js/main.js" defer></script>'''
+<script src="{p}assets/js/main.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="{p}assets/js/animations.js" defer></script>'''
 
 
 HERO_KEY = {}
